@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KASSY CHUKWU AURA</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#cbd5e1;padding:16px}
+h1{background:#1e293b;color:white;padding:16px 24px;border-radius:16px;margin-bottom:16px;font-size:20px}
+h1 span{color:#60a5fa}
+.card{background:white;border-radius:24px;padding:24px;margin-bottom:16px;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+.hint{font-size:12px;color:#64748b;margin-bottom:6px;font-weight:bold}
+input,textarea{width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;margin-bottom:12px;outline:none;background:#f8fafc}
+input:focus,textarea:focus{border-color:#2563eb}
+textarea{height:100px;resize:none}
+button{width:100%;background:#2563eb;color:white;font-size:18px;font-weight:bold;padding:18px;border:none;border-radius:14px;cursor:pointer;text-transform:uppercase}
+button:disabled{background:#93c5fd}
+#error{background:#fee2e2;color:#b91c1c;padding:14px;border-radius:12px;margin-top:12px;font-weight:bold;display:none;font-size:13px}
+#status{text-align:center;padding:20px;font-weight:bold;color:#2563eb;display:none;font-size:16px}
+#result{background:white;border-radius:24px;padding:24px;margin-top:16px;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.1)}
+#result h2{color:#db2777;font-size:20px;margin-bottom:16px;text-transform:uppercase}
+#bookBody{white-space:pre-wrap;line-height:1.8;color:#334155;font-size:15px}
+.steps{background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:14px;margin-bottom:16px;font-size:13px;color:#166534}
+.steps b{display:block;margin-bottom:6px;font-size:14px}
+</style>
+</head>
+<body>
+
+<h1>Kassy Chukwu <span>Aura ></span></h1>
+
+<div class="card">
+  <div class="steps">
+    <b>📋 How to get your FREE API key:</b>
+    1. Go to <b>openrouter.ai</b> on your phone<br>
+    2. Tap Sign Up — use your Gmail<br>
+    3. Tap your profile → Keys → Create Key<br>
+    4. Copy the key and paste below<br>
+    ✅ No credit card needed!
+  </div>
+
+  <div class="hint">Your OpenRouter API Key (free):</div>
+  <input type="password" id="apiKey" placeholder="Paste your OpenRouter API key here..." />
+
+  <div class="hint">Book or Article Title:</div>
+  <textarea id="bookTopic" placeholder="e.g. Write me a book called Faith"></textarea>
+
+  <button id="genBtn">✨ Generate Masterpiece</button>
+  <div id="error"></div>
+</div>
+
+<div id="status">⏳ Aura is writing your masterpiece... Please wait...</div>
+
+<div id="result">
+  <h2 id="displayTitle"></h2>
+  <div id="bookBody"></div>
+</div>
+
+<p style="text-align:center;color:#94a3b8;font-size:10px;margin-top:20px;text-transform:uppercase;letter-spacing:3px">App designed by Precious Alakpa</p>
+
+<script>
+document.getElementById('genBtn').addEventListener('click', function() {
+  var apiKey = document.getElementById('apiKey').value.trim();
+  var topic = document.getElementById('bookTopic').value.trim();
+  var errorDiv = document.getElementById('error');
+  var statusDiv = document.getElementById('status');
+  var resultDiv = document.getElementById('result');
+  var btn = document.getElementById('genBtn');
+
+  errorDiv.style.display = 'none';
+
+  if (!apiKey) {
+    errorDiv.innerText = '❌ Please paste your OpenRouter API key!';
+    errorDiv.style.display = 'block';
+    return;
+  }
+  if (!topic) {
+    errorDiv.innerText = '❌ Please enter a book or article title!';
+    errorDiv.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerText = '⏳ Writing...';
+  statusDiv.style.display = 'block';
+  resultDiv.style.display = 'none';
+
+  fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + apiKey,
+      'HTTP-Referer': 'https://kassyaura.app',
+      'X-Title': 'Kassy Chukwu Aura'
+    },
+    body: JSON.stringify({
+      model: 'meta-llama/llama-3.3-70b-instruct:free',
+      messages: [{
+        role: 'user',
+        content: 'Write a long, professional, detailed book or article titled "' + topic + '". Use chapters with clear headings. Write in a warm, friendly, expert tone. Minimum 1000 words. End with: This work is digitally protected by Kassy Chukwu Aura.'
+      }]
+    })
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    if (data.error) {
+      throw new Error(data.error.message);
+    }
+    var text = data.choices[0].message.content;
+    document.getElementById('displayTitle').innerText = topic.toUpperCase();
+    document.getElementById('bookBody').innerText = text;
+    resultDiv.style.display = 'block';
+    resultDiv.scrollIntoView({ behavior: 'smooth' });
+  })
+  .catch(function(err) {
+    errorDiv.innerText = '❌ ' + err.message;
+    errorDiv.style.display = 'block';
+  })
+  .finally(function() {
+    btn.disabled = false;
+    btn.innerText = '✨ Generate Masterpiece';
+    statusDiv.style.display = 'none';
+  });
+});
+</script>
+
+</body>
+</html>
